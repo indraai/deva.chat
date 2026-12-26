@@ -1,0 +1,30 @@
+# Chat Deva Tests
+# Copyright ©2000-2026 Quinn Michaels; All rights reserved.  
+# Owner Signature Required For Lawful Use.  
+# Distributed under VLA:37339291282613485598 LICENSE.md
+# Thursday, December 3, 2026 - 11:12:39 AM
+name: Chat Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [24]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test

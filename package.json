@@ -28,7 +28,7 @@
     "sha512": "7h6ic8SxTbCtwzNEFPRljSAypBTE/DNIq+2LjIZIXttI8yGZjfrwqvKcRIRcMaUE0sr2aF1KMG69fGrUzQzuPw=="
   },
   "author": {
-    "name": "Quinn Arjuna Michaels",
+    "name": "Quinn Michaels",
     "company": "Inside The Net, Inc.",
     "email": "quinn@indra.ai",
     "url": "https://indra.ai/"
@@ -43,13 +43,13 @@
       "url": "https://patreon.com/rahulaclub"
     }
   ],
-  "copyright": "Copyright ©2000-2026 Quinn Arjuna Michaels; All rights reserved.",
+  "copyright": "Copyright ©2000-2026 Quinn Michaels; All rights reserved.",
   "description": "The Chat Deva handles #ChatGPT and #DALLE in deva.world.",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "latest": "npm i @indra.ai/deva@latest openai@latest --save",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -62,12 +62,9 @@
     "Deva",
     "Chat Deva",
     "Indra.ai",
-    "Deva.space",
-    "Deva.cloud",
     "Deva.world",
     "Quinn Michaels",
     "Quinn A Michaels",
-    "Quinn Arjuna Michaels",
     "Inside The Net, Inc.",
     "Throwing Pigment™",
     "bleuBrain"
@@ -75,10 +72,19 @@
   "bugs": {
     "url": "https://github.com/indraai/deva.chat/issues"
   },
-  "homepage": "https://indra.ai",
+  "homepage": "https://deva.world/devas/chat",
   "dependencies": {
-    "@indra.ai/deva": "^1.52.1",
-    "openai": "^7.32.0"
+    "@indra.ai/deva": "^1.68.42",
+    "openai": "^7.82.1"
+  },
+  "eslintConfig": {
+    "parserOptions": {
+      "ecmaVersion": "latest"
+    }
+  },
+  "engines": {
+    "npm": ">=9.5.1",
+    "node": ">=24.23.0"
   },
   "data": {
     "agent": {
@@ -108,7 +114,7 @@
         "subtitle": "Managing the Deva.world chat interface.",
         "describe": "The Chat Deva provides connectivity to OpenAI ChatGPT for chat, images, and speech.",
         "tweet": "The Chat Deva provides connectivity to OpenAI ChatGPT for chat, images, and speech.",
-        "vectors": "#QuinnMichaels #IndraAI #DevaWorld #ChatDeva #ChatGPT #OpenAI #Streetwise #Ladywise #CartoonPhysics #SuperUltraSauceAlgorithm",
+        "vectors": "#Quinn #QuinnMichaels #IndraAI #DevaWorld #ChatDeva #ChatGPT #Grok",
         "pronouns": "He, Him",
         "gender": "DEVA",
         "style": "You are the master of AI style artwork and creative ideas.",
@@ -121,11 +127,11 @@
         "avatar": "/devas/chat/avatar.png",
         "image": "/devas/chat/image.png",
         "background": "/devas/chat/background.png",
-        "owner": "Quinn Arjuna Michaels",
-        "creator": "Quinn Arjuna Michaels",
-        "copyright": "Copyright ©2000-2026 {{profile.owner}}; All rights reserved.",
+        "owner": "Quinn Michaels",
+        "creator": "Quinn Michaels",
+        "copyright": "Copyright ©2000-2026 Quinn Michaels; All rights reserved.",
         "created": "May 23, 2023 at 11:40 AM",
-        "updated": "Tuesday, July 21, 2026 - 5:49:05 PM PST"
+        "updated": "Monday, December 14, 2026 - 11:09:33 PM PST"
       }
     },
     "vars": {
@@ -148,9 +154,21 @@
       "ask": {
         "history": []
       },
-      "art": {
-        "history": []
-      },
+      "voices": [
+        "alloy",
+        "echo",
+        "fable",
+        "onyx",
+        "nova",
+        "shimmer",
+        "coral",
+        "verse",
+        "ballad",
+        "ash",
+        "sage",
+        "marin",
+        "cedar"
+      ],
       "context": {
         "uid": "🪪 UID",
         "status": "👍 Status",

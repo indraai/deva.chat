@@ -73,26 +73,17 @@ const ChatDeva = new Deva({
   },
   func,
   methods,
-  onInit(data, resolve) {
-    const {personal} = this.license(); // get the license config
-    const agent_license = this.info().VLA; // get agent license
-    const license_check = this.license_check(personal, agent_license); // check license
-    // return this.start if license_check passes otherwise stop.
-    this.action('return', `onInit:${data.id.uid}`);
-    return license_check ? this.start(data, resolve) : this.stop(data, resolve);
-  },
   async onReady(data, resolve) {
     const {VLA} = this.info();
-    const {personal} = this.security();
+    const {personal} = this.services();
 
-    const {chat} = this.communication().personal;
-    this.vars.chat.options = chat.options;
-    this.vars.chat.tools = chat.tools;
-    this.vars.chat.models = chat.models;
+    this.vars.chat.options = personal.options;
+    this.vars.chat.tools = personal.tools;
+    this.vars.chat.models = personal.models;
     
     // console.log('THIS VARS', this.vars.chat.role);
-    for (const x in personal) {
-      this.modules[x] = new OpenAI(personal[x]);
+    for (const x in personal.keys) {
+      this.modules[x] = new OpenAI(personal.keys[x]);
       this.prompt(`provider: ${x}`);
     }
 

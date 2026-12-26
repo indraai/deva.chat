@@ -66,7 +66,7 @@ export const func = {
 		this.state('set', `chat:params:${id.uid}`);
 		const params = {
 			model,
-			n: options.n,
+			// n: options.n,
 			messages,
 			// temperature: options.temperature,
 			// top_p: options.top_p,
@@ -239,28 +239,33 @@ export const func = {
 		const {params} = opts.meta;
 		const agent_voice = params[1] || agent.profile.voice;
 		const agent_key = params[2] || agent.key;
-		
-		
+
 		const file = `${Date.now()}.mp3`;
-		const speechFile = this.lib.path.join(this.config.dir, 'public', 'assets', 'devas', agent_key, 'audio', file);
-		const speechUrl = `/public/devas/${agent_key}/audio/${file}`;
+		const speechFile = this.lib.path.join(this.config.dir, 'public', agent_key, 'audio', file);
+		const speechUrl = `/public/${agent_key}/audio/${file}`;
 	
-		this.state('create', 'speech');
-		const mp3 = await this.modules.chatgpt.audio.speech.create({
-			model: 'tts-1',
-			voice: agent_voice,
-			input: decodeURIComponent(opts.text),
-		});
-	
-		const buffer = Buffer.from(await mp3.arrayBuffer());
-		this.state('write', 'speech file');
-		await this.lib.fs.promises.writeFile(speechFile, buffer);
-	
-		this.state('return', 'speech');
-		return {
-			path: speechFile,
-			url: speechUrl,
-		};
+		try {
+			this.state('create', `speech:${opts.id.uid}`);
+			const mp3 = await this.modules.chatgpt.audio.speech.create({
+				model: 'gpt-4o-mini-tts',
+				voice: agent_voice,
+				input: decodeURIComponent(opts.text),
+			});
+			
+			const buffer = Buffer.from(await mp3.arrayBuffer());
+			
+			this.state('write', `write:speech_file:${opts.id.uid}`);
+			await this.lib.fs.promises.writeFile(speechFile, buffer);
+			
+			this.state('return', `speech:${opts.id.uid}`);
+			return {
+				path: speechFile,
+				url: speechUrl,
+			};
+		} 
+		catch (err) {
+			console.log(err);		
+		}			
 	},
 	
 	/**************

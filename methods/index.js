@@ -11,59 +11,75 @@ export const methods = {
 	params: packet
 	describe: send a chat to oepnai
 	***************/
-	chat(packet) {
+	async chat(packet) {
 		this.context('chat', `${this.vars.provider}:${packet.q.agent.profile.name}`);
 		this.action('method', `chat:${this.vars.provider}`);
 	
-		return new Promise((resolve, reject) => {
+		return new Promise(async (resolve, reject) => {
 			if (!packet) return (`chat: ${this._messages.nopacket}`);
 			const {params} = packet.q.meta;
-			if (params[1]) this.vars.provider = params[1];
 	
 			packet.q.agent = this.agent();
 			const data = {};
 	
-			this.func.chat(packet).then(chat => {
+			const chat = await this.func.chat(packet);
 				data.chat = chat;
-				console.log('Chat Response:\n', data.chat);
-				const response = [
-					`${this.box.begin}:${this.vars.provider}:${chat.id.uid}`,
-					this.utils.parse(chat.text),
-					'---',
-					'## Metadata',
-					`uid: ${chat.id.uid}`,
-					`chatid: ${chat.chatid}`,
-					`model: ${chat.model}`,
-					`tokens: ${chat.usage.total_tokens}`,
-					`date: ${chat.id.date}`,
-					`time: ${chat.id.time}`,
-					`fingerprint: ${chat.id.fingerprint}`,
-					`sha256: ${this.hash(chat.text, 'sha256')}`,
-					`copyright: ${chat.id.copyright}`,
-					`${this.box.end}:${this.vars.provider}:${chat.id.uid}`,
-				].join('\n');
 
-				this.state('parse', `chat:${this.vars.provider}`);
-				return this.question(`${this.askChr}feecting parse ${response}`);
-			}).then(feecting => {
-				this.state('set', `chat:data:feecting:${packet.id.uid}`);
-				data.feecting = feecting.a.data;
+			const response = [
+				`${this.box.begin}:${this.vars.provider}:${chat.id.uid}`,
+				this.utils.parse(chat.text),
+				'---',
+				'## Metadata',
+				`uid: ${chat.id.uid}`,
+				`chatid: ${chat.chatid}`,
+				`model: ${chat.model}`,
+				`tokens: ${chat.usage.total_tokens}`,
+				`date: ${chat.id.date}`,
+				`time: ${chat.id.time}`,
+				`sha256: ${this.hash(chat.text, 'sha256')}`,
+				`copyright: ${chat.id.copyright}`,
+				`${this.box.end}:${this.vars.provider}:${chat.id.uid}`,
+			];
 
-				this.action('resolve', `chat:${this.vars.provider}`);
-				this.state('valid', `chat:${this.vars.provider}`);
-				this.intent('good', `chat:${this.vars.provider}`);
-				return resolve({
-					text:feecting.a.text,
-					html: feecting.a.html,
-					data,
-				});
-			}).catch(err => {
-				console.log('chat error', err);
-				this.action('reject', `chat:${this.vars.provider}`);
-				this.state('invalid', `chat:${this.vars.provider}`);
-				this.intent('bad', `chat:${this.vars.provider}`);
-				return this.err(err, packet, reject);
-			})
+			if (params[1]) {
+				this.prompt('should be getting audio');
+				const audio_params = {
+					id: packet.q.id,
+					text: chat.text,
+					meta: {
+						params: [...packet.q.meta.params],					
+					}
+				}
+				// set up the audio file to include.
+				const audio = await this.func.speech(audio_params);
+				data.audio = audio;
+				
+				console.log(audio);
+				
+				response.push(`${this.box.begin}:audio:${packet.q.id.uid}`);
+				response.push(`audio[tts]:${audio.url}`);
+				response.push(`url: ${audio.url}`);
+				response.push(`${this.box.begin}:audio:${packet.q.id.uid}`);
+			}
+			this.state('parse', `chat:${this.vars.provider}`);
+			const feecting = await this.question(`${this.askChr}feecting parse ${response.join('\n')}`);
+
+			this.state('set', `chat:data:feecting:${packet.id.uid}`);
+			data.feecting = feecting.a.data;
+
+			this.action('resolve', `chat:${this.vars.provider}`);
+			this.state('valid', `chat:${this.vars.provider}`);
+			this.intent('good', `chat:${this.vars.provider}`);
+			return resolve({
+				text:feecting.a.text,
+				html: feecting.a.html,
+				data,
+			});
+			console.log('chat error', err);
+			this.action('reject', `chat:${this.vars.provider}`);
+			this.state('invalid', `chat:${this.vars.provider}`);
+			this.intent('bad', `chat:${this.vars.provider}`);
+			return this.err(err, packet, reject);
 		});
 	},
 	
@@ -116,29 +132,28 @@ export const methods = {
 	},
 	
 	/**************
-	func: voice
+	func: speech
 	params: packet
 	describe: transcribe text to voice
 	***************/
-	voice(packet) {
+	speech(packet) {
 		const agent = this.agent();
 		const data = {};
 		return new Promise((resolve, reject) => {
 			if (!packet) return resolve(`voice: ${this._messages.nopacket}`);
 			if (!packet.q.text) return resolve(`voice: ${this._messages.notext}`);
 	
-			this.context('voice', packet.q.agent.name);
-			this.action('method', 'voice');
+			this.action('method', `voice:${packet.id.uid}`);
 	
-			this.func.voice(packet.q).then(voice => {
+			this.func.speech(packet.q).then(voice => {
 				data.voice = voice;
 				const text = [
-					`::begin:audio:${packet.id}`,
+					`::begin:audio:${packet.id.uid}`,
 					`audio[tts]:${voice.url}`,
 					`url: ${voice.url}`,
-					`::end:audio:${this.hash(voice)}`
+					`::end:audio:${packet.id.uid}`,
 				].join('\n');
-				this.state('parse', 'speech');
+				this.state('parse', `speech:${packet.id.uid}`);
 				return this.question(`${this.askChr}feecting parse ${text}`);
 			}).then(feecting => {
 				data.feecting = feecting.a.data;
