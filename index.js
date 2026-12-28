@@ -40,30 +40,23 @@ const ChatDeva = new Deva({
   utils: {
     translate(input) {return input.trim();},
     parse(input) {
-      return input;
+      // parse response to input p line items for feecting.
       return input.split('\n\n').map(p => {
         const beginNum = /^\d/.test(p);
         const valid = p.length && p !== '\n' && !beginNum ? true : false;
         return  valid ? `p: ${p}` : p;
       }).join('\n\n');
     },
-    process(input) {
-      return input.replace(/If there .+ share them!/g, '')
-                  .replace(/Let me know .+ you with!/g, '')
-                  .replace(/If you'd like .+ let me know!/g, '')
-                  .replace(/If you have .+ share them!/g, '')
-                  .replace(/If you have .+ do so!/g, '')
-                  .replace(/If you have .+ let me know!/g, '')
-                  .replace(/If you have .+ free to ask!/g, '')
-                  .replace(/If you have .+ your thoughts!/g, '')
-                  .replace(/If you have .+ for further discussion./g, '')
-                  .replace(/If you have .+ analysis or discussion./g, '');
+    process(input) {return input.trim();
     },
   },
   listeners: {
+    // Listener to set the location marker for the chat.
+    // Used when other entities are relaying through Chat Deva.
     'chat:location'(packet) {
       this.vars.location = packet.data;
     },
+    // Listener to set the chat topic for outside entities.
     'chat:topic'(packet) {
       this.vars.topic = packet.data;
     },
@@ -75,21 +68,25 @@ const ChatDeva = new Deva({
   methods,
   async onReady(data, resolve) {
     const {VLA} = this.info();
+    // Get personal settings from Services Feature
     const {personal} = this.services();
 
+    // set the state and chat vars
+    this.state('set', `onReady:vars:${data.id.uid}`);
     this.vars.chat.options = personal.options;
     this.vars.chat.tools = personal.tools;
     this.vars.chat.models = personal.models;
     
-    // console.log('THIS VARS', this.vars.chat.role);
+    // Setup the chatgpt api connections from the personal keys
+    this.state('loop', `onReady:keys:${data.id.uid}`); // set state loop
     for (const x in personal.keys) {
       this.modules[x] = new OpenAI(personal.keys[x]);
-      this.prompt(`provider: ${x}`);
+      this.prompt(`• ${x}`);
     }
 
     this.prompt(`${this.vars.messages.ready} > VLA:${VLA.uid}`);
     this.action('resolve', `onReady:${data.id.uid}`);
-
+    
     return resolve(data);
   },
   onFinish(data, resolve) {
